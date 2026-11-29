@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e-Tebligat Takibi</title>
+<style>
+:root{
+  --bg:#f8fafc; --panel:#ffffff; --sunk:#f1f5f9; --ink:#0f1c2a; --ink2:#334155; --muted:#64748b; --line:#e2e8f0; --line2:#cbd5e1;
+  --brand:#0b5f69; --brand-ink:#ffffff; --brand-soft:#e6f2f3; --brand-hover:#094f58;
+  --red:#dc2626; --red-ink:#b91c1c; --red-soft:#fef2f2; --red-line:#fecaca;
+  --amber:#d97706; --amber-ink:#b45309; --amber-soft:#fffbeb; --amber-line:#fde68a;
+  --blue:#2563eb; --blue-ink:#1d4ed8; --blue-soft:#eff6ff;
+  --green:#15803d; --green-soft:#f0fdf4; --slate:#64748b; --slate-soft:#f1f5f9;
+  --shadow:0 1px 2px rgba(15,28,42,.05); --drawer-shadow:-12px 0 32px rgba(15,28,42,.12);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d1317; --panel:#141c21; --sunk:#10171b; --ink:#e6edf1; --ink2:#c3cfd6; --muted:#8a9aa4; --line:#24313a; --line2:#334651;
+  --brand:#46b4c0; --brand-ink:#04262b; --brand-soft:#11313a; --brand-hover:#5ac3ce;
+  --red:#f87171; --red-ink:#fca5a5; --red-soft:#2a1414; --red-line:#5b2323;
+  --amber:#fbbf24; --amber-ink:#fcd34d; --amber-soft:#2a210c; --amber-line:#5a4512;
+  --blue:#60a5fa; --blue-ink:#93c5fd; --blue-soft:#12223a;
+  --green:#4ade80; --green-soft:#0f2a19; --slate:#94a3b8; --slate-soft:#1a242b;
+  --shadow:none; --drawer-shadow:-12px 0 32px rgba(0,0,0,.45);
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- header ---- */
+header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:14px;padding:10px 24px;max-width:1520px;margin:0 auto;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:6px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center}
+.brand h1{font-size:16px;margin:0;font-weight:700;letter-spacing:-.015em}
+.sess{display:flex;flex-direction:column;line-height:1.25}
+.sess b{font-weight:600;font-size:12.5px;display:flex;align-items:center;gap:6px}
+.sess span{color:var(--muted);font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--slate)} .dot.on{background:var(--green)} .dot.off{background:var(--red)}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:var(--panel);color:var(--ink2);padding:7px 12px;border-radius:8px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;font-size:13px}
+.btn:hover{border-color:var(--muted);color:var(--ink)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)} .btn.pri:hover{background:var(--brand-hover);border-color:var(--brand-hover)}
+.btn.ghost{border-color:transparent;background:transparent}.btn.ghost:hover{background:var(--sunk)}
+.btn.out{border-color:var(--brand);color:var(--brand)} .btn.out:hover{background:var(--brand-soft)}
+.btn.warn{background:var(--amber-soft);border-color:var(--amber-line);color:var(--amber-ink)}
+.btn.dan{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{padding:4px 10px;font-size:12.5px;border-radius:6px}
+.btn:disabled{opacity:.55;cursor:default}
+
+/* ---- coverage ---- */
+.cov{border-top:1px solid var(--line);background:var(--sunk)}
+.cov .hrow{padding:7px 24px;gap:12px}
+.covtext{font-weight:600;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.meter{flex:0 0 220px;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--brand);transition:width .3s}
+.meter.bad i{background:var(--amber)}
+.covnote{color:var(--muted);font-size:12.5px}
+
+main{max-width:1520px;margin:0 auto;padding:18px 24px 48px}
+.banner{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:8px;border:1px solid var(--amber-line);background:var(--amber-soft);color:var(--amber-ink);margin-bottom:14px;font-weight:500}
+.banner.red{border-color:var(--red-line);background:var(--red-soft);color:var(--red-ink)}
+.banner .sp{flex:1}
+
+/* ---- kpi ---- */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpi{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;box-shadow:var(--shadow);position:relative;overflow:hidden;display:grid;gap:2px}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--slate))}
+.kpi:hover{border-color:var(--line2)}
+.kpi:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.kpi.sec{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+.kpi .top{display:flex;align-items:center;gap:8px;color:var(--ink2);font-weight:600}
+.kpi .top svg{color:var(--c)}
+.kpi .n{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15;color:var(--ink)}
+.kpi .d{color:var(--muted);font-size:12px}
+.kpi.red{--c:var(--red)} .kpi.blue{--c:var(--blue)} .kpi.amber{--c:var(--amber)} .kpi.slate{--c:var(--slate)}
+.kpi.zero .n{color:var(--muted)}
+
+/* ---- work area ---- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}
+.chead{display:flex;align-items:center;gap:12px;padding:14px 16px 0;flex-wrap:wrap}
+.chead h2{margin:0;font-size:17px;font-weight:650;letter-spacing:-.01em}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-red{background:var(--red-soft);color:var(--red-ink)} .p-amber{background:var(--amber-soft);color:var(--amber-ink)}
+.p-blue{background:var(--blue-soft);color:var(--blue-ink)} .p-green{background:var(--green-soft);color:var(--green)}
+.p-slate{background:var(--slate-soft);color:var(--slate)} .p-brand{background:var(--brand-soft);color:var(--brand)}
+.tabs{display:flex;gap:2px;padding:12px 16px 0;border-bottom:1px solid var(--line)}
+.tab{all:unset;cursor:pointer;padding:8px 12px 10px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;gap:7px;align-items:center}
+.tab:hover{color:var(--ink)} .tab.on{color:var(--brand);border-bottom-color:var(--brand)}
+.tab .c{font-size:11.5px;background:var(--sunk);color:var(--muted);padding:1px 7px;border-radius:999px;font-variant-numeric:tabular-nums}
+.tab.on .c{background:var(--brand-soft);color:var(--brand)}
+.tab:focus-visible{outline:2px solid var(--brand)}
+.tools{display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.search{position:relative;flex:1 1 320px;max-width:440px}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted)}
+input[type=search],input[type=text],input[type=password],select{background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:7px 10px;outline:none}
+input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.search input{width:100%;padding-left:32px}
+select{padding-right:26px;max-width:220px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand);border-radius:6px;padding:4px 8px;font-weight:600}
+.chip button{all:unset;cursor:pointer;display:grid;place-items:center}
+.wrap{overflow:auto}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th{position:sticky;top:0;z-index:1;background:var(--panel);text-align:left;font-size:11.5px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:var(--sunk)}
+tbody tr.on{background:var(--brand-soft)}
+td:first-child,th:first-child{padding-left:18px}
+tr.u-red td:first-child{box-shadow:inset 4px 0 0 var(--red)}
+tr.u-amber td:first-child{box-shadow:inset 4px 0 0 var(--amber)}
+td .t{font-weight:600;color:var(--ink)} td .s{color:var(--muted);font-size:12px;margin-top:1px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink2);font-size:14px;margin-bottom:4px}
+th.sel,td.sel{width:34px;padding-right:0}
+td.sel input,th.sel input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--brand);cursor:pointer}
+.ek{display:inline-flex;align-items:center;gap:4px;margin-top:3px;font-size:11.5px;color:var(--muted);font-weight:600}
+.ek svg{width:13px;height:13px}
+.secbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 16px;background:var(--brand-soft);border-bottom:1px solid var(--line);color:var(--ink2)}
+.secbar b{color:var(--ink)}
+.secbar .note{margin-left:4px}
+.secbar .meter{flex:0 0 160px}
+.dbody>*,.box>*{min-width:0}
+.dosya{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.dosya:first-of-type{border-top:none}
+.dosya .ad{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dosya .ad small{display:block;color:var(--muted);font-size:11.5px}
+.tplist{margin:0;padding-left:18px;color:var(--ink2);font-size:12.5px;max-height:160px;overflow:auto}
+.foot{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);font-size:12.5px}
+.foot svg{color:var(--amber);margin-top:1px}
+
+/* ---- drawer ---- */
+.scrim{position:fixed;inset:0;background:rgba(15,28,42,.28);z-index:30;opacity:0;pointer-events:none;transition:opacity .18s}
+.scrim.on{opacity:1;pointer-events:auto}
+aside{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:var(--drawer-shadow);z-index:31;transform:translateX(100%);transition:transform .22s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+aside.on{transform:none}
+.dhead{display:flex;gap:10px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dhead h3{margin:0;font-size:15.5px;font-weight:650}
+.dhead .s{color:var(--muted);font-size:12px}
+.dbody{padding:16px 18px;overflow:auto;flex:1;display:grid;gap:14px;align-content:start}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 12px}
+.kv dt{color:var(--muted);font-size:12px;font-weight:600}
+.kv dd{margin:0}
+.box{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:4px}
+.box h4{margin:0;font-size:12px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.04em}
+.box.red{border-color:var(--red-line);background:var(--red-soft)} .box.amber{border-color:var(--amber-line);background:var(--amber-soft)}
+.dacts{padding:14px 18px;border-top:1px solid var(--line);display:grid;gap:8px}
+.dacts .row{display:flex;gap:8px;flex-wrap:wrap}
+.note{color:var(--muted);font-size:12px;margin:0}
+
+/* ---- dialogs ---- */
+dialog{border:none;border-radius:10px;padding:0;background:var(--panel);color:var(--ink);width:min(420px,calc(100vw - 32px));box-shadow:0 24px 60px rgba(0,0,0,.25);max-height:calc(100vh - 32px);overflow-x:hidden}
+dialog::backdrop{background:rgba(15,28,42,.45)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h3{margin:0;font-size:16px}
+dialog label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+dialog label>input[type=text],dialog label>input[type=password]{width:100%;min-width:0}
+dialog .row{display:flex;gap:8px;align-items:center}
+dialog .row>label{min-width:0}
+dialog .chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:500;font-size:13px}
+dialog fieldset{min-width:0;margin:0;border:1px solid var(--line);border-radius:8px;display:grid;gap:10px;padding:10px 12px}
+dialog legend{font-weight:650;padding:0 4px}
+dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.cap{height:46px;border-radius:6px;border:1px solid var(--line);background:#fff}
+.uyari{background:var(--amber-soft);color:var(--amber-ink);border:1px solid var(--amber-line);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.55}
+
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:grid;gap:8px;z-index:60;justify-items:center}
+#toast div{background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;max-width:520px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-weight:500}
+#toast div.err{background:var(--red);color:#fff}
+
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.hrow,.cov .hrow{padding-left:16px;padding-right:16px} main{padding:14px 16px 40px} .meter{flex-basis:120px} .kv{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-env" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/><path d="M15 3l2 2-2 2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21 11-8.6 8.6a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15.6 7"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></symbol>
+  <symbol id="i-zip" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M10 6h1M10 9h1M10 12h1M10 15h1v2h-1z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></symbol>
+</svg>
+
+<header>
+  <div class="hrow">
+    <div class="brand"><div class="logo"><svg class="i"><use href="#i-mail"/></svg></div><h1>e-Tebligat Takibi</h1></div>
+    <div class="sess"><b><span class="dot" id="sDot"></span><span id="sAd">GİB bağlantısı yok</span></b><span id="sSon">Henüz hesap kontrolü yapılmadı</span></div>
+    <span class="sp"></span>
+    <button class="btn pri" id="bAna"><svg class="i"><use href="#i-refresh"/></svg><span>GİB'e bağlan</span></button>
+    <button class="btn ghost" id="bBildirim"><svg class="i"><use href="#i-bell"/></svg>Bildirimler</button>
+    <button class="btn ghost" id="bExcel"><svg class="i"><use href="#i-sheet"/></svg>Excel'e aktar</button>
+    <button class="btn ghost" id="bCikis" hidden><svg class="i"><use href="#i-out"/></svg>Çıkış</button>
+  </div>
+  <div class="cov"><div class="hrow">
+    <span class="covtext" id="covText">Kontrol edilen hesap yok</span>
+    <div class="meter" id="covMeter"><i id="covBar" style="width:0"></i></div>
+    <span class="covnote" id="covNote"></span>
+  </div></div>
+</header>
+
+<main>
+  <div id="bannerYer"></div>
+
+  <div class="kpis">
+    <button class="kpi red" data-k="acil"><span class="top"><svg class="i"><use href="#i-clock"/></svg>Acil işlem</span><span class="n" id="kAcil">0</span><span class="d" id="kAcilD">7 gün içinde süresi dolan</span></button>
+    <button class="kpi blue" data-k="yeni"><span class="top"><svg class="i"><use href="#i-new"/></svg>Yeni belge</span><span class="n" id="kYeni">0</span><span class="d">Son kontrollerde gelen</span></button>
+    <button class="kpi amber" data-k="hata"><span class="top"><svg class="i"><use href="#i-alert"/></svg>Kontrol hatası</span><span class="n" id="kHata">0</span><span class="d">Kontrol edilemeyen hesap</span></button>
+    <button class="kpi slate" data-k="incelenmemis"><span class="top"><svg class="i"><use href="#i-eye"/></svg>İncelenmemiş</span><span class="n" id="kInc">0</span><span class="d">Büroda henüz incelenmedi</span></button>
+  </div>
+
+  <section class="card">
+    <div class="chead"><h2 id="baslik">Öncelikli tebligatlar</h2><span id="baslikPill"></span><span class="sp"></span>
+      <button class="btn sm ghost" id="bTumInc" hidden><svg class="i"><use href="#i-check"/></svg>Listedekileri incelendi işaretle</button></div>
+    <div class="tabs" role="tablist">
+      <button class="tab on" role="tab" data-tab="oncelikli">Öncelikli <span class="c" id="cOn">0</span></button>
+      <button class="tab" role="tab" data-tab="tum">Tüm tebligatlar <span class="c" id="cTum">0</span></button>
+      <button class="tab" role="tab" data-tab="hesap">Hesaplar <span class="c" id="cHes">0</span></button>
+    </div>
+    <div class="tools" id="tools">
+      <div class="search"><svg class="i"><use href="#i-search"/></svg><input id="ara" type="search" placeholder="Mükellef unvanı, VKN, gönderen veya belge no ile ara" aria-label="Ara"></div>
+      <select id="fKurum" aria-label="Gönderen"><option value="">Tüm gönderenler</option></select>
+      <select id="fTur" aria-label="Belge türü"><option value="">Tüm belge türleri</option></select>
+      <select id="fGib" aria-label="GİB'deki durum"><option value="">GİB'deki durum: tümü</option><option value="acilmamis">GİB'de açılmamış</option><option value="acildi">GİB'de açıldı</option></select>
+      <select id="fTakip" aria-label="Takip durumu"><option value="">Takip durumu: tümü</option><option value="yeni">Yeni</option><option value="incelenmedi">İncelenmedi</option><option value="incelendi">İncelendi</option></select>
+      <span id="hesapChip"></span>
+      <button class="btn sm ghost" id="bSifirla">Filtreleri sıfırla</button>
+    </div>
+    <div class="secbar" id="secBar" hidden></div>
+    <div class="wrap" style="max-height:calc(100vh - 250px)"><table id="tablo"></table></div>
+  </section>
+
+  <div class="foot"><svg class="i"><use href="#i-alert"/></svg><div><b style="color:var(--ink2)">Gösterilen son işlem tarihleri tahminidir.</b> Yasal süreleri resmi belge üzerinden doğrulayın. Tebliğ tarihi GİB'in kendi kaydıdır. Panel listeleme sırasında hiçbir zarfı açmaz; "İncelendi" işareti yalnız bu paneldeki takip durumunu değiştirir.</div></div>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside id="cekmece" aria-hidden="true" aria-labelledby="dBaslik">
+  <div class="dhead"><div style="flex:1"><h3 id="dBaslik">Tebligat ayrıntısı</h3><div class="s" id="dAlt"></div></div>
+    <button class="btn sm ghost" id="dKapat" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="dbody" id="dGovde"></div>
+  <div class="dacts" id="dIslem"></div>
+</aside>
+
+<dialog id="dGiris"><form method="dialog" id="fGiris">
+  <h3>GİB'e bağlan</h3>
+  <p class="note" id="kasaNot" hidden></p>
+  <div id="kimlikAlan" style="display:grid;gap:12px">
+    <label>T.C. kimlik no / kullanıcı kodu<input id="gUser" type="text" autocomplete="username" inputmode="numeric"></label>
+    <label>Şifre<input id="gSifre" type="password" autocomplete="current-password"></label>
+    <label class="chk"><input id="gHatirla" type="checkbox"> Bu bilgisayarda şifreli olarak hatırla</label>
+  </div>
+  <label>Doğrulama kodu
+    <div class="row"><img id="capImg" class="cap" alt="Doğrulama kodu resmi"><button type="button" id="capYenile" class="btn sm">Yenile</button></div>
+    <input id="gDk" type="text" autocomplete="off" placeholder="Resimdeki kodu yazın"></label>
+  <div class="acts"><button type="button" class="btn" id="gIptal">Vazgeç</button><button class="btn pri" id="gGonder">Bağlan ve kontrol et</button></div>
+</form></dialog>
+
+<dialog id="dOtp"><form method="dialog" id="fOtp">
+  <h3>SMS doğrulama kodu</h3>
+  <p class="note">GİB, kayıtlı telefonunuza bir doğrulama kodu gönderdi.</p>
+  <label>Kod<input id="oKod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label>
+  <div class="acts"><button type="button" class="btn" id="oIptal">Vazgeç</button><button class="btn pri">Onayla</button></div>
+</form></dialog>
+
+<dialog id="dZarf"><form method="dialog" id="fZarf">
+  <h3>GİB'de zarf açılsın mı?</h3>
+  <div class="uyari">Bu belge GİB'de henüz açılmamış. Devam ederseniz:<br>
+  • Belge GİB'de müşteri adına <b>kalıcı olarak açılmış</b> görünür.<br>
+  • Belgenin işlem kaydına <b>adınız ve IP adresiniz</b> yazılır.<br>
+  Tebliğ tarihi değişmez.</div>
+  <p class="note" id="zarfBilgi"></p>
+  <div class="acts"><button type="button" class="btn" id="zIptal">Vazgeç</button><button class="btn dan">Zarfı aç ve indir</button></div>
+</form></dialog>
+
+<dialog id="dBil" style="width:min(520px,calc(100vw - 32px))"><form method="dialog" id="fBil">
+  <h3>Bildirimler</h3>
+  <p class="note">Her kontrolden sonra yeni belge varsa bildirim gönderilir; süresi yaklaşan belgeler günde bir kez hatırlatılır. Belge içeriği, belge no ve VKN hiçbir kanala gönderilmez.</p>
+  <label class="chk"><input type="checkbox" id="bMasa"> Windows bildirimi (bu bilgisayarda, müşteri adlarıyla)</label>
+  <label>Son güne kaç gün kala hatırlatılsın<input type="text" id="bGun" inputmode="numeric" style="width:90px"></label>
+  <fieldset><legend>E-posta</legend>
+    <label class="chk"><input type="checkbox" id="eAcik"> E-posta gönder</label>
+    <div class="row"><label style="flex:1">SMTP sunucusu<input type="text" id="eSunucu" placeholder="smtp.gmail.com"></label><label style="width:90px">Port<input type="text" id="ePort" inputmode="numeric"></label></div>
+    <label>Kullanıcı adı<input type="text" id="eKul" autocomplete="off"></label>
+    <label>Şifre / uygulama şifresi<input type="password" id="eSifre" autocomplete="new-password"></label>
+    <div class="row"><label style="flex:1">Gönderen<input type="text" id="eGon" placeholder="Boşsa kullanıcı adı"></label><label style="flex:1">Alıcı<input type="text" id="eAlici"></label></div>
+  </fieldset>
+  <fieldset><legend>Telegram</legend>
+    <label class="chk"><input type="checkbox" id="tAcik"> Telegram mesajı gönder</label>
+    <label>Bot token<input type="password" id="tToken" autocomplete="off"></label>
+    <label>Sohbet (chat) ID<input type="text" id="tChat"></label>
+  </fieldset>
+  <label class="chk"><input type="checkbox" id="bAd"> E-posta ve Telegram'da müşteri adlarını da yaz</label>
+  <p class="note">Kapalıyken yalnız sayılar gider (ör. "3 yeni belge, 2 hesap"). Bu sağlayıcılar veriyi yurt dışında işleyebilir; KVKK açısından kapalı tutmanız önerilir. Şifre ve token bu bilgisayarda şifreli saklanır.</p>
+  <div class="acts"><button type="button" class="btn" id="bilTest">Deneme gönder</button><button type="button" class="btn" id="bilIptal">Kapat</button><button class="btn pri">Kaydet</button></div>
+</form></dialog>
+
+<dialog id="dToplu" style="width:min(480px,calc(100vw - 32px))"><form method="dialog">
+  <h3 id="tpBaslik"></h3>
+  <div id="tpGovde" style="display:grid;gap:10px"></div>
+  <div class="acts"><button class="btn">Kapat</button><a class="btn pri" id="tpAc" hidden></a></div>
+</form></dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const K="__PANEL__";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ico=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+const S={durum:null,mus:[],teb:[],tab:"oncelikli",kpi:null,vkn:null,ara:"",fKurum:"",fTur:"",fGib:"",fTakip:"",acik:null,cid:null,zarfId:null,secili:new Set(),gorunen:[]};
+const dosyaUrl=yol=>"/api/dosya?k="+K+"&yol="+encodeURIComponent(yol);
+const topluUrl=(yol,ids)=>yol+"?k="+K+"&idler="+ids.map(encodeURIComponent).join(",");
+const dosyaAdi=yol=>yol.split("/").pop();
+
+async function api(yol,govde){
+  const r=await fetch(yol,{method:govde===undefined?"GET":"POST",headers:{"X-Panel":K,"Content-Type":"application/json"},body:govde===undefined?undefined:JSON.stringify(govde)});
+  const j=await r.json().catch(()=>({hata:"Yanıt okunamadı"}));
+  if(!r.ok) throw new Error(j.hata||("HTTP "+r.status));
+  return j;
+}
+function toast(m,hata){const d=document.createElement("div");d.textContent=m;if(hata)d.className="err";$("#toast").append(d);setTimeout(()=>d.remove(),hata?7000:3500)}
+const tarih=iso=>iso?new Date(iso).toLocaleDateString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric"}):"–";
+const zaman=iso=>{if(!iso)return"";const d=new Date(iso),b=new Date();const g=d.toDateString()===b.toDateString();
+  return (g?"Bugün":d.toLocaleDateString("tr-TR",{day:"numeric",month:"long"}))+" "+d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})};
+const gunOnce=iso=>iso?Math.floor((Date.now()-new Date(iso))/864e5):null;
+
+// ---- türetilmiş durumlar ----
+const hatali=m=>!!m.son_hata||!m.son_basarili||gunOnce(m.son_basarili)>=3;
+const acil=t=>t.kalan_gun!==null&&t.kalan_gun>=0&&t.kalan_gun<=7;
+const oncelikli=t=>acil(t)||t.yeni||(!t.incelendi&&!t.teblig_edildi);
+const takip=t=>t.yeni?"yeni":t.incelendi?"incelendi":"incelenmedi";
+function sure(t){
+  if(t.kalan_gun===null) return {etiket:"Süreyi belgeden doğrulayın",cls:"p-slate",tarih:null};
+  const k=t.kalan_gun;
+  if(k<0) return {etiket:"Süresi geçti",cls:"p-slate",tarih:t.son_gun};
+  if(k===0) return {etiket:"Bugün son gün",cls:"p-red",tarih:t.son_gun};
+  return {etiket:k+" gün kaldı",cls:k<=3?"p-red":k<=7?"p-amber":"p-green",tarih:t.son_gun};
+}
+const gibEtiket=t=>t.mukellef_okuma?`<span class="pill p-green">GİB'de açıldı</span><div class="s">${esc(t.mukellef_okuma.slice(0,10).replace(/\//g,"."))}</div>`:`<span class="pill p-red">GİB'de açılmamış</span>`;
+const takipEtiket=t=>({yeni:'<span class="pill p-blue">Yeni</span>',incelendi:'<span class="pill p-slate">İncelendi</span>',incelenmedi:'<span class="pill p-amber">İncelenmedi</span>'})[takip(t)];
+
+// ---- veri ----
+async function yenileDurum(){
+  const d=await api("/api/durum");S.durum=d;
+  $("#sDot").className="dot "+(d.oturum?"on":"off");
+  $("#sAd").textContent=d.oturum?"GİB oturumu: "+d.kullanici:"GİB bağlantısı yok";
+  $("#bCikis").hidden=!d.oturum;
+  const ana=$("#bAna");ana.querySelector("span").textContent=d.oturum?"Tüm hesapları kontrol et":"GİB'e bağlan";
+  ana.disabled=d.tarama.calisiyor;
+  kapsam();return d;
+}
+async function yenileVeri(){[S.mus,S.teb]=await Promise.all([api("/api/musteriler"),api("/api/tebligatlar")]);
+  const var_=new Set(S.teb.map(t=>t.teblig_id));S.secili.forEach(i=>{if(!var_.has(i))S.secili.delete(i)});secenekler();ciz()}
+function kapsam(){
+  const d=S.durum;if(!d)return;const t=d.tarama,mus=S.mus;
+  const ok=mus.filter(m=>!hatali(m)).length,top=mus.length;
+  const sonBasarili=mus.map(m=>m.son_basarili).filter(Boolean).sort().pop();
+  $("#sSon").textContent=sonBasarili?"Son başarılı kontrol: "+zaman(sonBasarili):"Henüz hesap kontrolü yapılmadı";
+  const meter=$("#covMeter");
+  if(t.calisiyor){
+    $("#covText").innerHTML=`${ico("refresh")} ${esc(t.mesaj)}${t.toplam?` · ${t.sira}/${t.toplam}`:""}`;
+    $("#covBar").style.width=t.toplam?(100*t.sira/t.toplam)+"%":"6%";meter.classList.remove("bad");$("#covNote").textContent="";
+  }else{
+    $("#covText").textContent=top?`${ok}/${top} hesap kontrol edildi`:"Kontrol edilen hesap yok";
+    $("#covBar").style.width=top?(100*ok/top)+"%":"0";meter.classList.toggle("bad",ok<top);
+    $("#covNote").textContent=d.son_tarama?.ozet?"Son kontrol: "+d.son_tarama.ozet:"";
+  }
+  const hat=mus.filter(hatali);let b="";
+  if(!t.calisiyor&&t.hata) b=`<div class="banner red">${ico("alert")}<span>${esc(t.hata)}</span><span class="sp"></span><button class="btn sm" data-act="baglan">Yeniden bağlan</button></div>`;
+  else if(!t.calisiyor&&hat.length) b=`<div class="banner">${ico("alert")}<span><b>${hat.length} hesap kontrol edilemedi.</b> Bu hesaplarda yeni tebligatlar olabilir.</span><span class="sp"></span><button class="btn sm" data-act="hatali">Hesapları göster</button><button class="btn sm warn" data-act="tara">Yeniden kontrol et</button></div>`;
+  $("#bannerYer").innerHTML=b;
+}
+function secenekler(){
+  const dol=(sel,alan,ilk)=>{const v=$(sel).value;const set=[...new Set(S.teb.map(t=>t[alan]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"tr"));
+    $(sel).innerHTML=`<option value="">${ilk}</option>`+set.map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join("")};
+  dol("#fKurum","kurum","Tüm gönderenler");dol("#fTur","belge_turu","Tüm belge türleri");
+}
+
+// ---- çizim ----
+function filtrele(liste){
+  return liste.filter(t=>{
+    if(S.vkn&&t.vkn!==S.vkn)return false;
+    if(S.kpi==="acil"&&!acil(t))return false;
+    if(S.kpi==="yeni"&&!t.yeni)return false;
+    if(S.kpi==="incelenmemis"&&t.incelendi)return false;
+    if(S.fKurum&&t.kurum!==S.fKurum)return false;
+    if(S.fTur&&t.belge_turu!==S.fTur)return false;
+    if(S.fGib==="acilmamis"&&t.mukellef_okuma)return false;
+    if(S.fGib==="acildi"&&!t.mukellef_okuma)return false;
+    if(S.fTakip&&takip(t)!==S.fTakip)return false;
+    if(S.ara){const q=S.ara.toLocaleLowerCase("tr");if(![t.unvan,t.vkn,t.kurum,t.alt_kurum,t.belge_turu,t.belge_no].join(" ").toLocaleLowerCase("tr").includes(q))return false}
+    return true});
+}
+function sirala(l){return l.slice().sort((a,b)=>{
+  const ka=a.kalan_gun!==null&&a.kalan_gun>=0?a.kalan_gun:999,kb=b.kalan_gun!==null&&b.kalan_gun>=0?b.kalan_gun:999;
+  if(S.tab==="oncelikli"&&ka!==kb)return ka-kb;
+  if(S.tab==="oncelikli"&&a.yeni!==b.yeni)return b.yeni-a.yeni;
+  return (b.gonderim_iso||"").localeCompare(a.gonderim_iso||"")})}
+function ciz(){
+  const mus=S.mus,teb=S.teb;
+  const nAcil=teb.filter(acil).length,nYeni=teb.filter(t=>t.yeni).length,nHata=mus.filter(hatali).length,nInc=teb.filter(t=>!t.incelendi).length;
+  const enYakin=teb.filter(acil).reduce((m,t)=>Math.min(m,t.kalan_gun),99);
+  [["#kAcil",nAcil],["#kYeni",nYeni],["#kHata",nHata],["#kInc",nInc]].forEach(([s,n])=>{$(s).textContent=n;$(s).closest(".kpi").classList.toggle("zero",!n)});
+  $("#kAcilD").textContent=nAcil?`En yakını ${enYakin===0?"bugün":enYakin+" gün sonra"}`:"7 gün içinde süresi dolan yok";
+  document.querySelectorAll(".kpi").forEach(k=>k.classList.toggle("sec",k.dataset.k===S.kpi));
+  const onc=teb.filter(oncelikli);
+  $("#cOn").textContent=onc.length;$("#cTum").textContent=teb.length;$("#cHes").textContent=mus.length;
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===S.tab));
+  $("#tools").style.display=S.tab==="hesap"?"none":"";
+  const mf=S.vkn?mus.find(m=>m.vkn===S.vkn):null;
+  $("#hesapChip").innerHTML=mf?`<span class="chip">${esc(mf.unvan)}<button data-act="vknTemizle" aria-label="Hesap filtresini kaldır">${ico("x")}</button></span>`:"";
+  if(S.tab==="hesap"){S.gorunen=[];secBar();return cizHesap()}
+  const kaynak=S.tab==="oncelikli"?onc:teb, liste=sirala(filtrele(kaynak));
+  S.gorunen=liste.map(t=>t.teblig_id);
+  const basliklar={oncelikli:"Öncelikli tebligatlar",tum:"Tüm tebligatlar"};
+  $("#baslik").textContent=basliklar[S.tab];
+  $("#baslikPill").innerHTML=S.tab==="oncelikli"&&onc.length?`<span class="pill p-red">${onc.length} tebligat dikkat gerektiriyor</span>`:`<span class="pill p-slate">${liste.length} kayıt</span>`;
+  $("#bTumInc").hidden=!liste.some(t=>!t.incelendi);
+  const bos=!teb.length?["Henüz hesap kontrolü yapılmadı.",'Başlamak için "Tüm hesapları kontrol et" düğmesini kullanın.']
+    :S.tab==="oncelikli"&&!onc.length?["Acil işlem gerektiren belge yok.","Süresi yaklaşan, yeni ya da tebliğ tarihi henüz oluşmamış belge bulunmuyor."]
+    :["Bu ölçütlere uyan belge yok.","Filtreleri sıfırlayarak tüm belgeleri görebilirsiniz."];
+  $("#tablo").innerHTML=`<thead><tr><th class="sel"><input type="checkbox" id="secTum" aria-label="Listedekilerin tümünü seç"></th><th>Mükellef</th><th>Gönderen</th><th>Belge</th><th>Gönderim tarihi</th><th>Tebliğ tarihi</th><th>Tahmini son işlem tarihi</th><th>GİB'deki durum</th><th>Takip durumu</th><th></th></tr></thead><tbody>`+
+    (liste.length?liste.map(t=>{const s=sure(t);const u=t.kalan_gun!==null&&t.kalan_gun>=0?(t.kalan_gun<=3?"u-red":t.kalan_gun<=7?"u-amber":""):"";
+      const nEk=t.dosyalar.length-1;
+      const ek=t.dosyalar.length?`<div class="ek" title="Belge bu bilgisayara indirildi">${ico(nEk?"clip":"file")}${nEk?`İndirildi · ${nEk} ek`:"İndirildi"}</div>`:"";
+      return `<tr class="${u} ${S.acik===t.teblig_id?"on":""}" data-id="${esc(t.teblig_id)}">
+      <td class="sel"><input type="checkbox" data-sec="${esc(t.teblig_id)}"${S.secili.has(t.teblig_id)?" checked":""} aria-label="Seç: ${esc(t.unvan)} ${esc(t.belge_turu)}"></td>
+      <td><div class="t">${esc(t.unvan)}</div><div class="s">VKN ${esc(t.vkn)}${t.kendi?" · Kendi hesabım":""}</div></td>
+      <td><div>${esc(t.kurum)}</div><div class="s">${esc(t.alt_kurum)}</div></td>
+      <td><div class="t">${esc(t.belge_turu)}</div><div class="s">${esc(t.belge_no)}</div>${ek}</td>
+      <td class="num">${tarih(t.gonderim_iso)}</td>
+      <td class="num">${tarih(t.teblig_iso)}<div class="s">${t.teblig_edildi?"5. gün sonunda tebliğ sayıldı":"Tebliğ tarihi henüz oluşmadı"}</div></td>
+      <td class="num">${s.tarih?tarih(s.tarih)+"<div>":"<div>"}<span class="pill ${s.cls}" title="${esc(t.sure_aciklama)}">${s.etiket}</span></div></td>
+      <td>${gibEtiket(t)}</td><td>${takipEtiket(t)}</td>
+      <td><button class="btn sm out" data-ac="${esc(t.teblig_id)}">İncele</button></td></tr>`}).join("")
+    :`<tr><td colspan="10" class="empty"><b>${bos[0]}</b>${bos[1]}</td></tr>`)+"</tbody>";
+  secBar();
+}
+
+// ---- seçim ve toplu işlem ----
+function secBar(){
+  const tum=$("#secTum");
+  if(tum){const n=S.gorunen.filter(i=>S.secili.has(i)).length;tum.checked=!!n&&n===S.gorunen.length;tum.indeterminate=!!n&&n<S.gorunen.length;tum.disabled=!S.gorunen.length}
+  const tp=S.durum?.toplu,bar=$("#secBar");
+  if(tp?.calisiyor){bar.hidden=false;
+    bar.innerHTML=`${ico("refresh")}<b>${tp.islem==="yazdir"?"Yazdırma için belgeler hazırlanıyor":"Belgeler indiriliyor"}</b><span>${tp.sira}/${tp.toplam}</span>
+      <div class="meter"><i style="width:${tp.toplam?100*tp.sira/tp.toplam:5}%"></i></div><span class="note">${esc(tp.mesaj)}</span>`;return}
+  const n=S.secili.size;bar.hidden=!n||S.tab==="hesap";if(bar.hidden)return;
+  const sec=S.teb.filter(t=>S.secili.has(t.teblig_id));
+  const acilmamis=sec.filter(t=>!t.mukellef_okuma&&!t.dosyalar.length).length;
+  const gizli=n-S.gorunen.filter(i=>S.secili.has(i)).length;
+  const notlar=[gizli?`${gizli} tanesi bu listede görünmüyor`:"",acilmamis?`GİB'de açılmamış ${acilmamis} belge atlanır, zarfı açılmaz`:""].filter(Boolean).join(" · ");
+  const incYok=!sec.some(t=>!t.incelendi);
+  bar.innerHTML=`<b>${n} belge seçildi</b>${notlar?`<span class="note">${notlar}</span>`:""}<span class="sp"></span>
+    <button class="btn sm pri" data-toplu="indir">${ico("zip")}İndir (ZIP)</button>
+    <button class="btn sm" data-toplu="yazdir">${ico("print")}Yazdır</button>
+    <button class="btn sm" data-act="secInc"${incYok?" disabled":""}>${ico("check")}İncelendi işaretle</button>
+    <button class="btn sm ghost" data-act="secTemizle">Seçimi temizle</button>`;
+}
+let topluAnket=null;
+async function topluBaslat(islem){
+  const ids=sirala(S.teb.filter(t=>S.secili.has(t.teblig_id))).map(t=>t.teblig_id);if(!ids.length)return;
+  try{await api("/api/toplu",{idler:ids,islem})}catch(e){return toast(e.message,1)}
+  topluIzle();
+}
+function topluIzle(){
+  clearInterval(topluAnket);
+  const adim=async()=>{const d=await yenileDurum().catch(()=>null);if(!d)return;secBar();
+    if(!d.toplu.calisiyor){clearInterval(topluAnket);await yenileVeri();if(d.toplu.sonuc)topluSonuc(d.toplu.sonuc)}};
+  topluAnket=setInterval(adim,800);adim();
+}
+function topluSonuc(r){
+  const yazdir=r.islem==="yazdir",url=r.hazir.length?topluUrl(yazdir?"/api/yazdir":"/api/zip",r.hazir):null;
+  if(url&&!r.atlanan.length&&!r.hatali.length){
+    if(!yazdir){location.href=url;return toast(r.hazir.length+" belge ZIP olarak indiriliyor")}
+    if(window.open(url,"_blank"))return toast(r.hazir.length+" belge yazdırma için açıldı");
+  }
+  const liste=l=>`<ul class="tplist">${l.slice(0,10).map(x=>`<li>${esc(x.unvan)} · ${esc(x.belge_turu)}${x.hata?` <span style="color:var(--red-ink)">(${esc(x.hata)})</span>`:""}</li>`).join("")}${l.length>10?`<li>… ve ${l.length-10} belge daha</li>`:""}</ul>`;
+  $("#tpBaslik").textContent=r.hazir.length?`${r.hazir.length} belge ${yazdir?"yazdırmaya":"indirmeye"} hazır`:"Hazırlanabilen belge yok";
+  $("#tpGovde").innerHTML=
+    (r.atlanan.length?`<div class="uyari"><b>${r.atlanan.length} belge atlandı:</b> GİB'de henüz açılmamış. Toplu işlem zarf açmaz. Bu belgeleri tek tek "İncele → GİB'de zarfı aç" ile indirebilirsiniz.${liste(r.atlanan)}</div>`:"")+
+    (r.hatali.length?`<div class="box red"><h4>${r.hatali.length} belge indirilemedi</h4>${liste(r.hatali)}</div>`:"")+
+    (url?`<p class="note">${yazdir?"Belgeler ekleriyle birlikte tek PDF'te birleştirilir. Açılınca yazdırma penceresi gelir.":"ZIP içinde her müşterinin belgeleri kendi klasöründedir; ekler de dahildir."}</p>`:"");
+  const a=$("#tpAc");a.hidden=!url;
+  if(url){a.href=url;a.target=yazdir?"_blank":"";a.innerHTML=yazdir?ico("print")+"Yazdırma için aç":ico("zip")+"ZIP indir"}
+  $("#dToplu").showModal();
+}
+$("#tpAc").onclick=()=>setTimeout(()=>$("#dToplu").close(),50);
+document.addEventListener("change",e=>{
+  if(e.target.dataset.sec!==undefined){e.target.checked?S.secili.add(e.target.dataset.sec):S.secili.delete(e.target.dataset.sec);return secBar()}
+  if(e.target.id==="secTum"){const ac=e.target.checked;S.gorunen.forEach(i=>ac?S.secili.add(i):S.secili.delete(i));ciz()}
+});
+function cizHesap(){
+  $("#baslik").textContent="Hesaplar";$("#bTumInc").hidden=true;
+  $("#baslikPill").innerHTML=`<span class="pill p-slate">${S.mus.length} hesap</span>`;
+  const durum=m=>{
+    if(m.son_hata) return `<span class="pill p-red">Kontrol edilemedi</span><div class="s">${esc(m.son_hata)} · ${zaman(m.son_deneme)}</div>`;
+    if(!m.son_basarili) return `<span class="pill p-amber">Henüz kontrol edilmedi</span>`;
+    const g=gunOnce(m.son_basarili);
+    if(g>=3) return `<span class="pill p-amber">Son kontrol: ${g} gün önce</span>`;
+    return `<span class="pill p-green">Kontrol edildi</span>`;
+  };
+  const l=S.mus.slice().sort((a,b)=>hatali(b)-hatali(a)||b.kendi-a.kendi||a.unvan.localeCompare(b.unvan,"tr"));
+  $("#tablo").innerHTML=`<thead><tr><th>Mükellef</th><th>VKN</th><th>Son kontrol</th><th>Kontrol durumu</th><th>Tebligat sayısı</th><th>GİB'de açılmamış</th><th>İncelenmemiş</th><th></th></tr></thead><tbody>`+
+    (l.length?l.map(m=>`<tr class="${hatali(m)?"u-amber":""}">
+      <td><div class="t">${esc(m.unvan)}</div>${m.kendi?'<div class="s">Kendi hesabım</div>':""}${!m.onayli?'<div class="s">Yetki onayı bekliyor</div>':""}</td>
+      <td class="num">${esc(m.vkn)}</td><td class="num">${m.son_basarili?zaman(m.son_basarili):"–"}</td><td>${durum(m)}</td>
+      <td class="num">${m.toplam}</td><td class="num">${m.okunmamis}</td><td class="num">${m.incelenmemis?`<span class="pill p-amber">${m.incelenmemis}</span>`:"0"}</td>
+      <td style="white-space:nowrap"><button class="btn sm out" data-vkn="${esc(m.vkn)}">Tebligatları göster</button>${hatali(m)?' <button class="btn sm warn" data-act="tara">Yeniden kontrol et</button>':""}</td></tr>`).join("")
+    :`<tr><td colspan="8" class="empty"><b>Henüz hesap yok.</b>GİB'e bağlanıp "Tüm hesapları kontrol et" deyin; yetki veren müşterileriniz burada listelenir.</td></tr>`)+"</tbody>";
+}
+
+// ---- çekmece ----
+function cekmeceAc(id){
+  const t=S.teb.find(x=>x.teblig_id===id);if(!t)return;S.acik=id;const s=sure(t);
+  $("#dBaslik").textContent=t.belge_turu||"Tebligat ayrıntısı";$("#dAlt").textContent=t.belge_no?"Belge no "+t.belge_no:"";
+  const gibKutu=t.mukellef_okuma
+    ?`<div class="box"><h4>GİB'deki durum</h4><div><span class="pill p-green">GİB'de açıldı</span> ${esc(t.mukellef_okuma)}</div></div>`
+    :`<div class="box red"><h4>GİB'deki durum</h4><div><span class="pill p-red">GİB'de açılmamış</span></div><div class="note">${t.teblig_edildi?"Tebliğ tarihi geçti: belge açılmasa da "+tarih(t.teblig_iso)+" tarihinde tebliğ edilmiş sayıldı.":"Tebliğ tarihi "+tarih(t.teblig_iso)+" günü oluşacak."}</div></div>`;
+  const takipKutu=`<div class="box"><h4>Büro takip durumu</h4><div>${takipEtiket(t)} ${t.incelendi&&t.incelenme?`<span class="note">${zaman(t.incelenme)}</span>`:""}</div><div class="note">Bu durum yalnız bu panelde tutulur; GİB'deki okunma durumunu değiştirmez.</div></div>`;
+  const sureKutu=`<div class="box ${s.cls==="p-red"?"red":s.cls==="p-amber"?"amber":""}"><h4>Tahmini son işlem tarihi</h4><div>${s.tarih?"<b>"+tarih(s.tarih)+"</b> ":""}<span class="pill ${s.cls}">${s.etiket}</span></div><div class="note">${esc(t.sure_aciklama)}. Süreyi resmi belgeden doğrulayın.</div></div>`;
+  $("#dGovde").innerHTML=`<dl class="kv">
+    <dt>Mükellef</dt><dd><b>${esc(t.unvan)}</b><div class="note">VKN ${esc(t.vkn)}</div></dd>
+    <dt>Gönderen kurum</dt><dd>${esc(t.kurum)}<div class="note">${esc(t.alt_kurum)}</div></dd>
+    <dt>Belge türü</dt><dd>${esc(t.belge_turu)}</dd>
+    <dt>Belge no</dt><dd class="num">${esc(t.belge_no)||"–"}</dd>
+    <dt>Gönderim tarihi</dt><dd class="num">${esc(t.gonderim)}</dd>
+    <dt>Tebliğ tarihi</dt><dd class="num">${esc(t.teblig)}</dd></dl>${sureKutu}${gibKutu}${takipKutu}`;
+  const d=t.dosyalar;
+  const dosyaKutu=d.length?`<div class="box"><h4>Belgeler (${d.length===1?"ek yok":d.length-1+" ek"})</h4>${d.map((y,i)=>
+      `<div class="dosya">${ico(i?"clip":"file")}<span class="ad" title="${esc(dosyaAdi(y))}">${i?"Ek "+i:"Asıl belge"}<small>${esc(i?(dosyaAdi(y).split(/_ek\d+_/).pop().replace(/_/g," ")):dosyaAdi(y))}</small></span><a class="btn sm" target="_blank" href="${dosyaUrl(y)}">${ico("eye")}Aç</a></div>`).join("")}</div>`
+    :`<div class="box"><h4>Belgeler</h4><div class="note">${t.mukellef_okuma?"Belge ve ekleri henüz bu bilgisayara indirilmedi.":"Belge GİB'de açılmamış; ekler zarf açılınca görünür."}</div></div>`;
+  $("#dGovde").insertAdjacentHTML("beforeend",dosyaKutu);
+  const pdfDug=d.length?`<a class="btn" target="_blank" href="${dosyaUrl(d[0])}">${ico("eye")}Belgeyi görüntüle</a>`:"";
+  const indir=t.mukellef_okuma?`<button class="btn" data-pdf="${esc(t.teblig_id)}">${ico("down")}${d.length?"Yeniden indir":"PDF ve ekleri indir"}</button>`
+    :`<button class="btn warn" data-zarf="${esc(t.teblig_id)}">${ico("env")}GİB'de zarfı aç</button>`;
+  const ekDug=d.length?`<a class="btn" href="${topluUrl("/api/zip",[t.teblig_id])}">${ico("zip")}ZIP</a><a class="btn" target="_blank" href="${topluUrl("/api/yazdir",[t.teblig_id])}">${ico("print")}Yazdır</a>`:"";
+  const inc=t.incelendi?`<button class="btn" data-inc="0">İncelenmedi olarak işaretle</button>`:`<button class="btn pri" data-inc="1">${ico("check")}İncelendi olarak işaretle</button>`;
+  $("#dIslem").innerHTML=`<div class="row">${pdfDug}${indir}</div>${ekDug?`<div class="row">${ekDug}</div>`:""}<div class="row">${inc}</div>`;
+  $("#cekmece").classList.add("on");$("#cekmece").setAttribute("aria-hidden","false");$("#scrim").classList.add("on");ciz();
+}
+function cekmeceKapat(){S.acik=null;$("#cekmece").classList.remove("on");$("#cekmece").setAttribute("aria-hidden","true");$("#scrim").classList.remove("on");ciz()}
+$("#dKapat").onclick=cekmeceKapat;$("#scrim").onclick=cekmeceKapat;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.acik)cekmeceKapat()});
+
+// ---- giriş ----
+async function captcha(){try{const c=await api("/api/captcha");S.cid=c.cid;$("#capImg").src="data:image/png;base64,"+c.img;$("#gDk").value="";$("#gDk").focus()}catch(e){toast(e.message,1)}}
+async function girisAc(){
+  const d=S.durum||{};const k=d.kasa;$("#kasaNot").hidden=!k;
+  $("#kasaNot").innerHTML=k?`Kayıtlı hesap: <b>${esc(d.kasa_kullanici)}</b>. Yalnız doğrulama kodunu yazmanız yeterli. <a href="#" id="kasaSil">Kayıtlı bilgiyi sil</a>`:"";
+  $("#kimlikAlan").style.display=k?"none":"grid";$("#dGiris").showModal();await captcha();
+}
+$("#capYenile").onclick=captcha;$("#gIptal").onclick=()=>$("#dGiris").close();
+$("#fGiris").onsubmit=async e=>{e.preventDefault();const b=$("#gGonder");b.disabled=true;
+  try{const r=await api("/api/giris",{userid:$("#gUser").value,sifre:$("#gSifre").value,dk:$("#gDk").value,cid:S.cid,hatirla:$("#gHatirla").checked});
+    $("#gSifre").value="";$("#dGiris").close();
+    if(r.iki_adim){$("#dOtp").showModal();$("#oKod").focus()}else{toast("GİB'e bağlanıldı");await yenileDurum();tara()}
+  }catch(err){toast(err.message,1);captcha()}finally{b.disabled=false}};
+$("#oIptal").onclick=()=>$("#dOtp").close();
+$("#fOtp").onsubmit=async e=>{e.preventDefault();try{await api("/api/otp",{kod:$("#oKod").value});$("#dOtp").close();toast("GİB'e bağlanıldı");await yenileDurum();tara()}catch(err){toast(err.message,1)}};
+$("#bCikis").onclick=async()=>{await api("/api/cikis",{});toast("GİB oturumu kapatıldı");yenileDurum()};
+
+// ---- kontrol ----
+let anket=null;
+async function tara(){
+  if(!S.durum?.oturum)return girisAc();
+  try{await api("/api/tara",{})}catch(e){toast(e.message,1);return}
+  clearInterval(anket);await yenileDurum();
+  anket=setInterval(async()=>{const d=await yenileDurum();await yenileVeri();if(!d.tarama.calisiyor){clearInterval(anket);kapsam();d.tarama.hata?toast(d.tarama.hata,1):toast(d.tarama.mesaj)}},1500);
+}
+$("#bAna").onclick=()=>S.durum?.oturum?tara():girisAc();
+$("#bExcel").onclick=()=>{location.href="/api/excel?k="+K};
+
+// ---- etkileşim ----
+document.querySelectorAll(".kpi").forEach(k=>k.onclick=()=>{
+  const v=k.dataset.k;
+  if(v==="hata"){S.tab="hesap";S.kpi=null}else{S.kpi=S.kpi===v?null:v;if(S.tab==="hesap")S.tab="tum";if(S.kpi)S.tab="tum"}
+  ciz()});
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;S.kpi=null;ciz()});
+$("#ara").oninput=e=>{S.ara=e.target.value.trim();ciz()};
+[["#fKurum","fKurum"],["#fTur","fTur"],["#fGib","fGib"],["#fTakip","fTakip"]].forEach(([s,k])=>$(s).onchange=e=>{S[k]=e.target.value;ciz()});
+$("#bSifirla").onclick=()=>{Object.assign(S,{ara:"",fKurum:"",fTur:"",fGib:"",fTakip:"",vkn:null,kpi:null});["#ara","#fKurum","#fTur","#fGib","#fTakip"].forEach(s=>$(s).value="");ciz()};
+$("#bTumInc").onclick=async()=>{const kaynak=S.tab==="oncelikli"?S.teb.filter(oncelikli):S.teb;const ids=filtrele(kaynak).filter(t=>!t.incelendi).map(t=>t.teblig_id);
+  if(!ids.length)return;await api("/api/incele",{idler:ids,deger:true});toast(ids.length+" belge incelendi olarak işaretlendi (GİB durumu değişmedi)");await yenileVeri()};
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-act],[data-ac],[data-vkn],[data-pdf],[data-zarf],[data-inc],[data-toplu],#kasaSil");if(!el)return;
+  if(el.id==="kasaSil"){e.preventDefault();await api("/api/kasa-sil",{});await yenileDurum();return girisAc()}
+  if(el.dataset.toplu)return topluBaslat(el.dataset.toplu);
+  const a=el.dataset.act;
+  if(a==="secTemizle"){S.secili.clear();return ciz()}
+  if(a==="secInc"){const ids=[...S.secili];await api("/api/incele",{idler:ids,deger:true});toast(ids.length+" belge incelendi olarak işaretlendi (GİB durumu değişmedi)");return yenileVeri()}
+  if(a==="tara")return tara();
+  if(a==="baglan")return girisAc();
+  if(a==="hatali"){S.tab="hesap";return ciz()}
+  if(a==="vknTemizle"){S.vkn=null;return ciz()}
+  if(el.dataset.ac)return cekmeceAc(el.dataset.ac);
+  if(el.dataset.vkn){S.vkn=el.dataset.vkn;S.tab="tum";S.kpi=null;return ciz()}
+  if(el.dataset.inc!==undefined){await api("/api/incele",{idler:[S.acik],deger:el.dataset.inc==="1"});await yenileVeri();return cekmeceAc(S.acik)}
+  if(el.dataset.pdf)return pdf(el.dataset.pdf,false,el);
+  if(el.dataset.zarf){const t=S.teb.find(x=>x.teblig_id===el.dataset.zarf);S.zarfId=el.dataset.zarf;$("#zarfBilgi").textContent=t?`${t.unvan} · ${t.kurum} · ${t.belge_turu} · ${t.belge_no||""}`:"";$("#dZarf").showModal()}
+});
+$("#tablo").addEventListener("dblclick",e=>{const tr=e.target.closest("tr[data-id]");if(tr)cekmeceAc(tr.dataset.id)});
+async function pdf(id,zarf,btn){
+  if(btn){btn.disabled=true;btn.lastChild.textContent="İndiriliyor…"}
+  try{const r=await api("/api/pdf",{teblig_id:id,zarf_ac:!!zarf});toast(r.dosyalar.length+" dosya indirildi");await yenileVeri();
+    window.open("/api/dosya?k="+K+"&yol="+encodeURIComponent(r.dosyalar[0]),"_blank");if(S.acik===id)cekmeceAc(id)}
+  catch(e){toast(e.message,1);await yenileVeri();if(S.acik===id)cekmeceAc(id)}
+}
+$("#zIptal").onclick=()=>$("#dZarf").close();
+$("#fZarf").onsubmit=e=>{e.preventDefault();$("#dZarf").close();pdf(S.zarfId,true)};
+
+// ---- bildirim ayarları ----
+async function bilAc(){
+  const a=await api("/api/bildirim");
+  $("#bMasa").checked=a.masaustu;$("#bGun").value=a.yaklasan_gun;$("#bAd").checked=a.uzakta_adlar;
+  const e=a.eposta;$("#eAcik").checked=e.acik;$("#eSunucu").value=e.sunucu;$("#ePort").value=e.port;$("#eKul").value=e.kullanici;
+  $("#eSifre").value="";$("#eSifre").placeholder=e.sifre_var?"Kayıtlı (değiştirmek için yazın)":"";$("#eGon").value=e.gonderen;$("#eAlici").value=e.alici;
+  const t=a.telegram;$("#tAcik").checked=t.acik;$("#tToken").value="";$("#tToken").placeholder=t.token_var?"Kayıtlı (değiştirmek için yazın)":"";$("#tChat").value=t.chat_id;
+  $("#dBil").showModal();
+}
+const bilTopla=()=>({masaustu:$("#bMasa").checked,yaklasan_gun:parseInt($("#bGun").value)||3,uzakta_adlar:$("#bAd").checked,
+  eposta:{acik:$("#eAcik").checked,sunucu:$("#eSunucu").value.trim(),port:parseInt($("#ePort").value)||587,kullanici:$("#eKul").value.trim(),sifre:$("#eSifre").value,gonderen:$("#eGon").value.trim(),alici:$("#eAlici").value.trim()},
+  telegram:{acik:$("#tAcik").checked,token:$("#tToken").value.trim(),chat_id:$("#tChat").value.trim()}});
+$("#bBildirim").onclick=()=>bilAc().catch(e=>toast(e.message,1));
+$("#bilIptal").onclick=()=>$("#dBil").close();
+$("#fBil").onsubmit=async e=>{e.preventDefault();try{await api("/api/bildirim",bilTopla());$("#dBil").close();toast("Bildirim ayarları kaydedildi")}catch(err){toast(err.message,1)}};
+$("#bilTest").onclick=async()=>{try{await api("/api/bildirim",bilTopla());const r=await api("/api/bildirim-test",{});toast("Deneme: "+r.kanallar.join(", "),r.kanallar.some(k=>k.includes("HATA")))}catch(err){toast(err.message,1)}};
+
+(async()=>{await yenileDurum();await yenileVeri();kapsam();if(S.durum.tarama.calisiyor)tara();if(S.durum.toplu?.calisiyor)topluIzle();
+  setInterval(()=>{if(!S.durum?.tarama?.calisiyor)yenileDurum().catch(()=>{})},15000)})();
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Müşteri verisi ve indirilen belgeler
+veri/
+veri-demo/
+indirilen-tebligatlar/
+indirilen-demo/
+*.db
+*.bin
+*.pdf
+*.p7s
+*.xlsx
+*.zip
+
+# Gizli bilgiler
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
