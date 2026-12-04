@@ -1,5 +1,7 @@
 # e-Tebligat Takibi
 
+> 🇹🇷 **Türkçe sürüm:** Bu projenin Türkçe belgeli hâli [Releases → Türkçe sürüm](https://github.com/VMG-Emjan/erp-e-tebligat-takibi/releases/tag/turkce) altında. *(A Turkish-language edition is available under Releases.)*
+
 A Python panel that runs only on the local computer (127.0.0.1) and lists the electronic notifications (e-tebligat) in the GİB (Turkish Revenue Administration) Digital Tax Office on a single screen.
 
 - The accountant (müşavir) logs in with their own account; the notifications of every taxpayer (mükellef) who has granted sub-user authorization are scanned in turn.
