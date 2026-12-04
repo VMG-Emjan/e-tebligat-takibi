@@ -1,18 +1,18 @@
 # e-Tebligat Takibi
 
-GİB Dijital Vergi Dairesi'ndeki e-tebligatları tek ekranda listeleyen, yalnız yerel bilgisayarda (127.0.0.1) çalışan Python paneli.
+A Python panel that runs only on the local computer (127.0.0.1) and lists the electronic notifications (e-tebligat) in the GİB (Turkish Revenue Administration) Digital Tax Office on a single screen.
 
-- Müşavir kendi hesabıyla girer; alt kullanıcı yetkisi veren tüm mükelleflerin tebligatları sırayla taranır.
-- Belge türüne göre tahmini son gün hesaplanır, PDF/ekler indirilir, toplu ZIP ve yazdırma yapılır, Excel'e aktarılır.
-- Windows / e-posta / Telegram bildirimi (uzak kanallara varsayılan olarak yalnız sayılar gider).
-- Captcha otomatik çözülmez, tarama zarf açmaz; şifreler Windows DPAPI ile şifreli saklanır.
+- The accountant (müşavir) logs in with their own account; the notifications of every taxpayer (mükellef) who has granted sub-user authorization are scanned in turn.
+- An estimated deadline is calculated based on the document type, PDFs/attachments are downloaded, bulk ZIP export and printing are available, and data can be exported to Excel.
+- Windows / e-mail / Telegram notifications (by default only counts are sent to remote channels).
+- Captchas are not solved automatically and scanning does not open envelopes; passwords are stored encrypted with Windows DPAPI.
 
-## Çalıştırma
+## Running
 ```
 pip install -r requirements.txt
-python demo.py      # sahte verili deneme modu (GİB'e bağlanmaz)
-python app.py       # gerçek panel
+python demo.py      # demo mode with fake data (does not connect to GİB)
+python app.py       # real panel
 ```
-Giriş bilgileri istenirse ortam değişkenlerinden okunur (`.env.example`).
+If requested, login credentials are read from environment variables (`.env.example`).
 
-Ayrıntılı kullanım: [BENIOKU.md](BENIOKU.md). Demo verisindeki tüm unvan ve VKN'ler uydurmadır.
+Detailed usage: [BENIOKU.md](BENIOKU.md). All company names and tax IDs (VKN) in the demo data are fictitious.
